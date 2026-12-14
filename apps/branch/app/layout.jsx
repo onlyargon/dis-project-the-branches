@@ -1,3 +1,5 @@
+import '../../../ui/base.css';
+
 export const metadata = { title: 'The Branches · Equipment Rental' };
 
 export default function Layout({ children }) {

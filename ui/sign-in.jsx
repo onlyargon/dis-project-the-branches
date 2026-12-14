@@ -1,6 +1,8 @@
+import { Brand } from './brand.jsx';
+
 export function SignIn({ title, failed }) {
   return <main className="sign-in">
-    <h1>{title}</h1>
+    <div><Brand /><h1>{title}</h1></div>
     <form method="post" action="/api/login">
       {failed && <p role="alert">Check your username and password and try again.</p>}
       <label>Username<input name="username" autoComplete="username" required maxLength={120} /></label>
