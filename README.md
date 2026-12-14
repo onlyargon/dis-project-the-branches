@@ -10,6 +10,8 @@ Install Node.js 24 or later, npm and Docker with the Compose plugin. From the re
 npm ci
 npm run setup
 docker compose --env-file .env.local up -d --wait
+npm run branch:a -- migrate
+npm run branch:b -- migrate
 ```
 
 Run the following in separate terminals from the same directory.

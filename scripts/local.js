@@ -48,7 +48,9 @@ if (profile === 'setup') {
       }),
     };
     let args;
-    if (action === 'worker' && !central) {
+    if (action === 'migrate' && !central) {
+      args = ['scripts/migrate.js', profile];
+    } else if (action === 'worker' && !central) {
       args = ['scripts/worker.js'];
     } else if (['dev', 'start'].includes(action)) {
       args = ['node_modules/next/dist/bin/next', action, central ? 'apps/central' : 'apps/branch', '-H', '127.0.0.1', '-p', port];
