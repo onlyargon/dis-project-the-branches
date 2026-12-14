@@ -2,7 +2,8 @@ import { notFound } from 'next/navigation';
 import { itemDetails } from '../../../../../lib/catalog.js';
 import { Timestamp } from '../../../../../ui/shell.jsx';
 import { Refresh } from '../../../../../ui/refresh.jsx';
-import { BranchNotice, CustomerHeader, customerActor, titleCase } from '../../customer.jsx';
+import { BranchNotice } from '../../../../../ui/branch-status.jsx';
+import { CustomerHeader, customerActor, titleCase } from '../../customer.jsx';
 import { RequestButton } from '../../request-button.jsx';
 
 export default async function ItemPage({ params }) {

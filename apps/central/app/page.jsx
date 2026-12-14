@@ -1,15 +1,17 @@
+import { redirect } from 'next/navigation';
 import { centralActor } from '../../../lib/central-auth.js';
 import { catalog } from '../../../lib/catalog.js';
-import { SignIn, SignOut } from '../../../ui/sign-in.jsx';
+import { SignIn } from '../../../ui/sign-in.jsx';
 import { Timestamp } from '../../../ui/shell.jsx';
 import { Refresh } from '../../../ui/refresh.jsx';
-import { BranchNotice, ConnectionBadge, CustomerHeader, titleCase } from './customer.jsx';
+import { BranchNotice, ConnectionBadge } from '../../../ui/branch-status.jsx';
+import { CustomerHeader, titleCase } from './customer.jsx';
 
 export default async function Home({ searchParams }) {
   const actor = await centralActor();
   const query = await searchParams;
   if (!actor) return <SignIn title="Equipment rental portal" failed={query.login === 'failed'} />;
-  if (actor.role === 'manager') return <main><h1>Equipment rental portal</h1><p>{actor.display_name}</p><SignOut /></main>;
+  if (actor.role === 'manager') redirect('/reports');
   const branch = ['A', 'B'].includes(query.branch) ? query.branch : '';
   const tool = typeof query.tool === 'string' ? query.tool.slice(0, 120) : '';
   const { branches, items, types } = await catalog(actor, { branch, tool });
