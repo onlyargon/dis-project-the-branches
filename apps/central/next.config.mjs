@@ -1,1 +1,1 @@
-export default { serverExternalPackages: ['pg'] };
+export default { devIndicators: false, serverExternalPackages: ['pg'] };
