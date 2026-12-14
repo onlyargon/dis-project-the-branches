@@ -1,21 +1,23 @@
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { parseEnv } from 'node:util';
 
 const [profile, action = 'dev', confirmation] = process.argv.slice(2);
 const envFile = '.env.local';
 if (profile === 'setup') {
-  if (existsSync(envFile)) {
-    console.log(`${envFile} already exists`);
+  const example = readFileSync('.env.example', 'utf8');
+  const generated = example.replace(/^((?:POSTGRES_PASSWORD|BRANCH_[AB]_WORKER_TOKEN|(?:CENTRAL|BRANCH_[AB])_SESSION_SECRET)=)$/gm,
+    (_, key) => key + randomBytes(32).toString('hex'));
+  if (!existsSync(envFile)) {
+    writeFileSync(envFile, generated, { flag: 'wx', mode: 0o600 });
   } else {
-    const example = readFileSync('.env.example', 'utf8');
-    const config = example.replace(/^((?:POSTGRES_PASSWORD|BRANCH_[AB]_WORKER_TOKEN)=)$/gm,
-      (_, key) => key + randomBytes(32).toString('hex'));
-    writeFileSync(envFile, config, { flag: 'wx', mode: 0o600 });
-    console.log(`Created ${envFile}`);
+    const existing = parseEnv(readFileSync(envFile, 'utf8'));
+    const additions = Object.entries(parseEnv(generated)).filter(([key]) => !(key in existing));
+    if (additions.length) appendFileSync(envFile, '\n' + additions.map(([key, value]) => `${key}=${value}\n`).join(''));
   }
+  console.log(`Local configuration ready in ${envFile}`);
 } else {
   const local = parseEnv(readFileSync(envFile, 'utf8'));
   if (profile === 'seed' || profile === 'reset') {
@@ -51,13 +53,16 @@ if (profile === 'setup') {
     const port = central ? local.CENTRAL_PORT : local[branchKey + '_PORT'];
     const env = {
       ...process.env,
+      APP_ORIGIN: `http://127.0.0.1:${port}`,
       ...(central ? {
         DATABASE_URL: `postgresql://rental:${encodeURIComponent(local.POSTGRES_PASSWORD)}@127.0.0.1:${local.POSTGRES_PORT}/company_reporting`,
+        SESSION_SECRET: local.CENTRAL_SESSION_SECRET,
         BRANCH_A_WORKER_TOKEN: local.BRANCH_A_WORKER_TOKEN,
         BRANCH_B_WORKER_TOKEN: local.BRANCH_B_WORKER_TOKEN,
       } : {
         BRANCH_ID: branch,
         BRANCH_DB: resolve(local[branchKey + '_DB']),
+        SESSION_SECRET: local[branchKey + '_SESSION_SECRET'],
         CENTRAL_URL: `http://127.0.0.1:${local.CENTRAL_PORT}`,
         WORKER_TOKEN: local[branchKey + '_WORKER_TOKEN'],
         WORKER_OFFLINE_FILE: offlineFile,
