@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { dirname, resolve } from 'node:path';
 import { parseEnv } from 'node:util';
 
-const [profile, action = 'dev'] = process.argv.slice(2);
+const [profile, action = 'dev', confirmation] = process.argv.slice(2);
 const envFile = '.env.local';
 if (profile === 'setup') {
   if (existsSync(envFile)) {
@@ -18,6 +18,22 @@ if (profile === 'setup') {
   }
 } else {
   const local = parseEnv(readFileSync(envFile, 'utf8'));
+  if (profile === 'seed' || profile === 'reset') {
+    if (profile === 'reset' && (action !== '--confirm-local' ||
+        resolve(local.BRANCH_A_DB) !== resolve('.data/branch_a.sqlite') ||
+        resolve(local.BRANCH_B_DB) !== resolve('.data/branch_b.sqlite'))) {
+      throw new Error('Use npm run reset -- --confirm-local with the default branch database paths');
+    }
+    const { spawnSync } = await import('node:child_process');
+    for (const command of profile === 'seed' ? ['migrate', 'seed'] : ['migrate', 'reset', 'seed']) {
+      for (const site of ['central', 'a', 'b']) {
+        const child = spawnSync(process.execPath, ['scripts/local.js', site, command, '--local-run'], { stdio: 'inherit' });
+        if (child.status !== 0) process.exit(child.status ?? 1);
+      }
+    }
+    console.log('Demo data is ready');
+    process.exit(0);
+  }
   const central = profile === 'central';
   if (!central && !['a', 'b'].includes(profile)) throw new Error('Choose central, a, or b');
   const branch = profile.toUpperCase();
@@ -50,6 +66,8 @@ if (profile === 'setup') {
     let args;
     if (action === 'migrate') {
       args = ['scripts/migrate.js', profile];
+    } else if (['seed', 'reset'].includes(action) && confirmation === '--local-run') {
+      args = ['scripts/seed.js', profile, action];
     } else if (action === 'worker' && !central) {
       args = ['scripts/worker.js'];
     } else if (['dev', 'start'].includes(action)) {

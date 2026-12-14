@@ -10,9 +10,7 @@ Install Node.js 24 or later, npm and Docker with the Compose plugin. From the re
 npm ci
 npm run setup
 docker compose --env-file .env.local up -d --wait
-npm run central -- migrate
-npm run branch:a -- migrate
-npm run branch:b -- migrate
+npm run seed
 ```
 
 Run the following in separate terminals from the same directory.
@@ -37,3 +35,18 @@ npm run branch:a -- online
 ```
 
 Substitute `branch:b` to simulate an outage at Branch B. These commands create or remove a local marker that only the selected worker checks.
+
+## Demo data
+
+`npm run seed` migrates all three databases and loads fixtures with stable references. It preserves existing operations when run again. All demo accounts use the sample password `DemoRental-24`.
+
+| Role | Usernames |
+| --- | --- |
+| Customers | `customer01` through `customer25` |
+| Branch A staff | `staff-a1`, `staff-a2` |
+| Branch B staff | `staff-b1`, `staff-b2` |
+| Manager | `manager` |
+
+The fixtures contain 60 items, 100 completed rentals, nine active reservations and 18 open rentals. Drill `A-013` starts available. Reservation `A-R001` is active. Central projections are populated from the branch outboxes.
+
+Stop the apps and workers before running `npm run reset -- --confirm-local`. This replaces the demo data in the local Compose PostgreSQL database and the two default SQLite files. Run it only against a disposable local demo.
