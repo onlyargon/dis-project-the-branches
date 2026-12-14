@@ -1,6 +1,8 @@
 import { existsSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { branchConfig, openBranch } from '../lib/branch-db.js';
+import { executeCommand } from '../lib/branch-commands.js';
+import { onlineCommand } from '../lib/protocol.js';
 import { pendingEvents } from '../lib/sync-health.js';
 
 const config = branchConfig();
@@ -13,7 +15,7 @@ for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => { running
 async function centralCall(path, body) {
   if (WORKER_OFFLINE_FILE && existsSync(WORKER_OFFLINE_FILE)) throw new Error('Worker disconnected for demo');
   const response = await fetch(new URL(path, CENTRAL_URL), {
-    method: 'POST',
+    method: body === undefined ? 'GET' : 'POST',
     headers: { authorization: `Bearer ${WORKER_TOKEN}`, 'content-type': 'application/json' },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(2500),
@@ -45,6 +47,17 @@ async function flushOutbox() {
   }
 }
 
+async function handleCommands() {
+  const { branch, commands } = await centralCall('/api/worker/commands');
+  if (branch !== config.id || !Array.isArray(commands)) throw new Error('Invalid branch command queue');
+  for (const value of commands) {
+    if (!running || (WORKER_OFFLINE_FILE && existsSync(WORKER_OFFLINE_FILE))) break;
+    const { customerId, ...command } = onlineCommand.parse(value);
+    await executeCommand(db, config.id, { id: customerId, role: 'customer' }, command);
+  }
+  if (commands.length) await flushOutbox();
+}
+
 let previous;
 let delay = 1000;
 try {
@@ -55,6 +68,7 @@ try {
       if (contact.branch !== config.id) throw new Error('Worker credential belongs to another branch');
       db.prepare('UPDATE sync_health SET last_contact_at = ? WHERE singleton = 1').run(new Date().toISOString());
       await flushOutbox();
+      if (running) await handleCommands();
     } catch (error) {
       failure = error.message;
     }
