@@ -10,7 +10,8 @@
     "worker:b": "node scripts/local.js b worker",
     "build": "next build apps/central && next build apps/branch",
     "seed": "node scripts/local.js seed",
-    "reset": "node scripts/local.js reset"
+    "reset": "node scripts/local.js reset",
+    "verify": "node scripts/verify-local.js"
   },
   "repository": {
     "type": "git",
