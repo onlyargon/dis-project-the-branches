@@ -48,7 +48,9 @@ if (process.argv[2] === 'central') {
   try {
     const eventId = `${id}-E-seed-1`;
     if (reset) {
-      db.exec(`DELETE FROM outbox; DELETE FROM command_outcomes; DELETE FROM rentals;
+      db.exec(`UPDATE sync_health SET last_successful_sync_at = NULL, last_contact_at = NULL,
+          last_attempt_at = NULL, last_error = NULL;
+        DELETE FROM outbox; DELETE FROM command_outcomes; DELETE FROM rentals;
         DELETE FROM reservations; DELETE FROM equipment; DELETE FROM staff; DELETE FROM customer_references;`);
     } else if (!db.prepare('SELECT 1 FROM outbox WHERE event_id = ?').get(eventId)) {
       const staff = branchStaff(id);
