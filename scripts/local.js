@@ -48,7 +48,7 @@ if (profile === 'setup') {
       }),
     };
     let args;
-    if (action === 'migrate' && !central) {
+    if (action === 'migrate') {
       args = ['scripts/migrate.js', profile];
     } else if (action === 'worker' && !central) {
       args = ['scripts/worker.js'];
