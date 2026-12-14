@@ -83,3 +83,19 @@ dd { margin: 0; overflow-wrap: anywhere; }
   .topbar nav a { min-height: 2.5rem; }
   .account > span { display: none; }
 }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th, td { padding: .8rem 1rem; vertical-align: middle; }
+thead { background: var(--soft); }
+tbody tr + tr, tbody tr:first-child { border-top: 1px solid var(--line); }
+tbody tr:hover { background: #f9fbf7; }
+th { font-size: .9rem; }
+.table-wrap table { min-width: 39rem; }
+.table-wrap:focus-visible { outline-offset: 4px; }
+.table-wrap .badge { margin-top: .2rem; }
+.detail-back { width: fit-content; margin-bottom: .45rem; }
+.inline-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.request-message { margin-top: .55rem; }
+.request-message[role="alert"] { color: var(--red); }
+.centered-panel { max-width: 46rem; }
