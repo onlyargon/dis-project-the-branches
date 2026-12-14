@@ -1,0 +1,32 @@
+{
+  "name": "equipment-rental-prototype",
+  "version": "1.0.0",
+  "scripts": {
+    "setup": "node scripts/local.js setup",
+    "central": "node scripts/local.js central",
+    "branch:a": "node scripts/local.js a",
+    "branch:b": "node scripts/local.js b",
+    "worker:a": "node scripts/local.js a worker",
+    "worker:b": "node scripts/local.js b worker",
+    "build": "next build apps/central && next build apps/branch"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/onlyargon/dis-project-the-branches.git"
+  },
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/onlyargon/dis-project-the-branches/issues"
+  },
+  "homepage": "https://github.com/onlyargon/dis-project-the-branches#readme",
+  "engines": {
+    "node": ">=24"
+  },
+  "private": true,
+  "dependencies": {
+    "next": "16.5.1",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}
