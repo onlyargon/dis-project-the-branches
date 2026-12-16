@@ -59,6 +59,9 @@ if (profile === 'setup') {
         SESSION_SECRET: local.CENTRAL_SESSION_SECRET,
         BRANCH_A_WORKER_TOKEN: local.BRANCH_A_WORKER_TOKEN,
         BRANCH_B_WORKER_TOKEN: local.BRANCH_B_WORKER_TOKEN,
+        DEMO_CONNECTION_CONTROL: 'true',
+        BRANCH_A_OFFLINE_FILE: resolve('.data', 'branch_a.offline'),
+        BRANCH_B_OFFLINE_FILE: resolve('.data', 'branch_b.offline'),
       } : {
         BRANCH_ID: branch,
         BRANCH_DB: resolve(local[branchKey + '_DB']),

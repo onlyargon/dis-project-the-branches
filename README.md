@@ -11,9 +11,10 @@ npm ci
 npm run setup
 docker compose --env-file .env.local up -d --wait
 npm run seed
+npm run demo
 ```
 
-Open five terminals in the same directory.
+`npm run demo` starts all five application and worker processes in one terminal. Press Ctrl-C to stop them.
 
 | Command | Service |
 | --- | --- |
@@ -61,23 +62,15 @@ Use separate browser profiles for simultaneous portal sign-ins. For example, use
 
 ### 2. Collect and return equipment during an outage
 
-1. Sign in as `manager` and note the all-branches report. Disconnect Branch A's worker.
-
-   ```sh
-   npm run branch:a -- offline
-   ```
+1. Sign in as `manager` and note the all-branches report. In **Company reports**, select **Disconnect** for Branch A.
 
 2. Open the Branch A staff app and sign in as `staff-a1` after disconnecting. Find reservation `A-R001` and select **Record collection**. Follow the generated rental reference and select **Record return**. The app confirms both local writes and shows two changes waiting to sync.
 3. Wait for the contact window to expire, then refresh **Company reports**. Branch A is marked offline, and its counts and data-update timestamp still describe the last received copy. Branch B remains available. Customers can browse Branch A while new booking requests are disabled.
-4. Restore the link, then wait for the queue to clear and refresh the report again.
-
-   ```sh
-   npm run branch:a -- online
-   ```
+4. In **Company reports**, select **Reconnect** for Branch A, then wait for the queue to clear and refresh the report again.
 
 5. Check that the Branch A data-update time advanced, available stock increased by one and active reservations decreased by one. Open rentals return to their starting count because the same item was collected and returned.
 
-Use `branch:b` in the same commands to disconnect or reconnect Branch B. If PostgreSQL itself stops, both branch apps can still authenticate staff and record valid local operations.
+Use the Branch B control to disconnect or reconnect it independently. These local demo controls pause or resume a branch worker's HTTP connection; they do not change the actual network. If PostgreSQL itself stops, both branch apps can still authenticate staff and record valid local operations.
 
 ## Verification and implementation notes
 
