@@ -3,6 +3,7 @@ import { centralActor } from '../../../../lib/central-auth.js';
 import { companyReport } from '../../../../lib/reports.js';
 import { BranchNotice, ConnectionBadge } from '../../../../ui/branch-status.jsx';
 import { Header, Timestamp } from '../../../../ui/shell.jsx';
+import { DemoConnectionControl } from './demo-connection-control.jsx';
 import './reports.css';
 
 export default async function Reports({ searchParams }) {
@@ -12,6 +13,7 @@ export default async function Reports({ searchParams }) {
   const query = await searchParams;
   const branch = ['A', 'B'].includes(query.branch) ? query.branch : '';
   const report = await companyReport(actor, branch);
+  const demoControls = process.env.DEMO_CONNECTION_CONTROL === 'true';
   return <>
     <Header name={actor.display_name} links={[{ href: '/reports', label: 'Reports', active: true }]} />
     <main>
@@ -31,8 +33,9 @@ export default async function Reports({ searchParams }) {
           <div className="panel"><dt>Open rentals</dt><dd>{report.totals.open_rentals}</dd></div>
         </dl>
         <h2>Availability by branch</h2>
+        {demoControls && <p className="muted">Demo controls pause or resume each local branch worker.</p>}
         <div className="table-wrap" role="region" aria-label="Availability by branch" tabIndex={0}><table>
-          <thead><tr>{['Branch', 'Available', 'Reserved', 'Rented', 'Active reservations', 'Open rentals', 'Last contact', 'Data updated'].map((title) =>
+          <thead><tr>{['Branch', 'Available', 'Reserved', 'Rented', 'Active reservations', 'Open rentals', 'Last contact', 'Data updated', ...(demoControls ? ['Demo connection'] : [])].map((title) =>
             <th key={title} scope="col">{title}</th>)}</tr></thead>
           <tbody>{report.branches.map((entry) => <tr key={entry.id}>
             <th scope="row">{entry.name}<br /><ConnectionBadge connected={entry.connected} /></th>
@@ -40,6 +43,7 @@ export default async function Reports({ searchParams }) {
             <td>{entry.active_reservations}</td><td>{entry.open_rentals}</td>
             <td><Timestamp value={entry.last_contact_at} /></td>
             <td><Timestamp value={entry.last_applied_at} /></td>
+            {demoControls && <td><DemoConnectionControl branch={entry.id} connected={entry.connected} /></td>}
           </tr>)}</tbody>
         </table></div>
         {report.branches.filter((entry) => !entry.connected).map((entry) => <BranchNotice key={entry.id}

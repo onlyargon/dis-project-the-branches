@@ -110,6 +110,9 @@ export async function verificationEnvironment() {
       SESSION_SECRET: secret(),
       BRANCH_A_WORKER_TOKEN: tokens.A,
       BRANCH_B_WORKER_TOKEN: tokens.B,
+      DEMO_CONNECTION_CONTROL: 'true',
+      BRANCH_A_OFFLINE_FILE: join(directory, 'branch_a.offline'),
+      BRANCH_B_OFFLINE_FILE: join(directory, 'branch_b.offline'),
     };
     const branches = Object.fromEntries(['A', 'B'].map((id) => [id, {
       APP_ORIGIN: origins[id],

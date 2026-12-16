@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "scripts": {
     "setup": "node scripts/local.js setup",
+    "demo": "node scripts/demo.js",
     "central": "node scripts/local.js central",
     "branch:a": "node scripts/local.js a",
     "branch:b": "node scripts/local.js b",

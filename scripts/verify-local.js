@@ -93,8 +93,21 @@ try {
   assert.ok((await html('A', '/?reservation=B-R001', staffA)).includes('No active reservation'));
   await operation('A', staffA, uid('collect', 'B-R001'), 403);
   await request(manager, uid('reserve', 'A-013'), 403);
+  await response('central', '/api/demo/connection', {
+    cookie: customer, body: { branch: 'A', online: false }, status: 403,
+  });
+  await response('central', '/api/demo/connection', {
+    cookie: manager, body: { branch: 'A', online: false },
+  });
+  assert.ok(existsSync(env.branches.A.WORKER_OFFLINE_FILE));
+  await response('central', '/api/demo/connection', {
+    cookie: manager, body: { branch: 'A', online: true },
+  });
+  assert.equal(existsSync(env.branches.A.WORKER_OFFLINE_FILE), false);
   await html('central', '/reports', customer, 404);
-  assert.ok((await html('central', '/reports', manager)).includes('60 equipment items'));
+  const managerReport = await html('central', '/reports', manager);
+  assert.ok(managerReport.includes('60 equipment items'));
+  assert.ok(managerReport.includes('Demo connection'));
   assert.ok((await html('central', '/?tool=Cordless+drill&branch=A', customer)).includes('View Cordless drill A-013'));
   assert.ok((await html('central', '/equipment/A-013', customer)).includes('Request reservation'));
   assert.ok((await html('central', '/bookings', customer)).includes('My bookings'));

@@ -4,6 +4,9 @@
 .report-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 0; }
 .report-summary > div { padding: .8rem 1.1rem; }
 .report-summary dd { font-size: clamp(1.9rem, 3.5vw, 2.85rem); font-weight: 780; letter-spacing: -.05em; }
+.demo-connection { display: grid; gap: .4rem; min-width: 9rem; }
+.demo-connection button { white-space: nowrap; }
+.demo-connection span { max-width: 17rem; font-size: .8rem; }
 @media (max-width: 650px) {
   .report-summary { gap: .4rem; }
   .report-summary > div { padding: .6rem; }
