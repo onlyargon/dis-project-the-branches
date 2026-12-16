@@ -1,0 +1,11 @@
+.report-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: .75rem 2rem; flex-wrap: wrap; margin-bottom: 1.65rem; }
+.report-heading .page-heading { margin: 0; }
+.report-heading form { flex: 0 1 24rem; }
+.report-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 0; }
+.report-summary > div { padding: .8rem 1.1rem; }
+.report-summary dd { font-size: clamp(1.9rem, 3.5vw, 2.85rem); font-weight: 780; letter-spacing: -.05em; }
+@media (max-width: 650px) {
+  .report-summary { gap: .4rem; }
+  .report-summary > div { padding: .6rem; }
+  .report-summary dt { font-size: .79rem; }
+}
