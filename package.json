@@ -27,11 +27,24 @@
   },
   "private": true,
   "dependencies": {
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
     "jose": "6.3.1",
+    "lucide-react": "1.94.0",
     "next": "16.5.1",
     "pg": "8.23.1",
+    "radix-ui": "1.9.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "tailwind-merge": "3.7.3",
     "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "tailwindcss": "4.3.5"
+  },
+  "imports": {
+    "#ui/*": "./ui/*",
+    "#lib/*": "./lib/*"
   }
 }

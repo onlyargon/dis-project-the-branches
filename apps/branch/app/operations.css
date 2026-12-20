@@ -1,7 +1,0 @@
-.sync-banner { display: flex; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; }
-.sync-banner dl { margin: 0; min-width: min(100%, 22rem); font-size: .9rem; }
-.sync-banner dl div { display: flex; justify-content: space-between; gap: .5rem; }
-.sync-banner dt { color: inherit; }
-.sync-banner dd { font-weight: 700; text-align: right; }
-.local-references { list-style: none; padding: 0; margin: .35rem 0 0; }
-.local-references li { padding: .35rem 0; }

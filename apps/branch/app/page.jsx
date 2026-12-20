@@ -2,9 +2,8 @@ import { branchConfig } from '../../../lib/branch-db.js';
 import { staffActor } from '../../../lib/branch-auth.js';
 import { staffOperations } from '../../../lib/staff-operations.js';
 import { SignIn } from '../../../ui/sign-in.jsx';
-import { Header } from '../../../ui/shell.jsx';
+import { Header, Page, PageHeading } from '../../../ui/shell.jsx';
 import { Operations } from './operations.jsx';
-import './operations.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,9 +18,9 @@ export default async function Home({ searchParams }) {
   const data = staffOperations(actor, reservation, rental);
   return <>
     <Header name={actor.display_name} links={[{ href: '/', label: 'Operations', active: true }]} />
-    <main>
-      <div className="page-heading"><h1>Collection and return</h1><p>Branch {actor.branch_id}</p></div>
+    <Page>
+      <PageHeading title="Collection and return" description={`Branch ${actor.branch_id}`} />
       <Operations data={data} branch={actor.branch_id} reservation={reservation} rental={rental} />
-    </main>
+    </Page>
   </>;
 }

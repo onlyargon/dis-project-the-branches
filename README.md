@@ -87,4 +87,6 @@ The prototype packages PostgreSQL with Compose and defaults to Git-ignored SQLit
 
 Production-build mode for local demos uses `npm run build` followed by `npm run central -- start`, `npm run branch:a -- start` and `npm run branch:b -- start`. The two worker commands stay the same.
 
-The application uses [Next.js](https://nextjs.org/), [React](https://react.dev/), [Node.js SQLite](https://nodejs.org/api/sqlite.html), [node-postgres](https://node-postgres.com/), [JOSE](https://github.com/panva/jose) and [Zod](https://zod.dev/). The application's code and fixtures were written for this prototype. Dependency versions and licensing information are recorded in the npm packages and lockfile.
+The application uses [Next.js](https://nextjs.org/), [React](https://react.dev/), [Node.js SQLite](https://nodejs.org/api/sqlite.html), [node-postgres](https://node-postgres.com/), [JOSE](https://github.com/panva/jose) and [Zod](https://zod.dev/). Dependency versions and licensing information are recorded in the npm packages and lockfile.
+
+The central and branch apps share the components in `ui/components/` and the Tailwind theme in `ui/base.css`. The root `components.json` configures the shadcn CLI for both apps. [shadcn/ui](https://ui.shadcn.com/) · [Tailwind CSS](https://tailwindcss.com/)
