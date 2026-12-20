@@ -13,13 +13,14 @@ const env = await verificationEnvironment();
 const locals = Object.fromEntries(['A', 'B'].map((branch) => [branch, new DatabaseSync(env.branches[branch].BRANCH_DB, { readOnly: true })]));
 const { pool, origins, tokens, fault } = env;
 
-async function response(site, path, { cookie, branch, body, status = 200 } = {}) {
+async function response(site, path, { cookie, branch, body, status = 200, base = origins[site], origin } = {}) {
   const headers = {};
   if (cookie) headers.cookie = cookie;
   if (branch) headers.authorization = `Bearer ${tokens[branch]}`;
+  if (origin) headers.origin = origin;
   const isForm = body instanceof URLSearchParams;
   if (body && !isForm) headers['content-type'] = 'application/json';
-  const reply = await fetch(origins[site] + path, {
+  const reply = await fetch(base + path, {
     method: body === undefined ? 'GET' : 'POST',
     headers, body: isForm || body === undefined ? body : JSON.stringify(body),
     redirect: 'manual', signal: AbortSignal.timeout(3500),
@@ -28,9 +29,9 @@ async function response(site, path, { cookie, branch, body, status = 200 } = {})
   return reply;
 }
 
-async function signIn(site, username, location = '/') {
+async function signIn(site, username, location = '/', base = origins[site]) {
   const res = await response(site, '/api/login', {
-    body: new URLSearchParams({ username, password: demoPassword }), status: 303,
+    body: new URLSearchParams({ username, password: demoPassword }), status: 303, base, origin: base,
   });
   assert.equal(res.headers.get('location'), location);
   return res.headers.get('set-cookie')?.split(';')[0];
@@ -89,6 +90,15 @@ try {
     signIn('central', 'customer01'), signIn('central', 'customer02'),
     signIn('central', 'manager'), signIn('A', 'staff-a1'),
   ]);
+  const localhost = origins.central.replace('127.0.0.1', 'localhost');
+  assert.ok(await signIn('central', 'customer01', '/', localhost));
+  for (const origin of [localhost, origins.A, 'https://example.com']) {
+    const rejected = await response('central', '/api/login', {
+      body: new URLSearchParams({ username: 'customer01', password: demoPassword }), origin, status: 403,
+    });
+    assert.deepEqual(await rejected.json(), { error: 'Invalid request origin' });
+  }
+  console.log('PASS Browser sign-in on both loopback addresses and rejection of mismatched origins');
   assert.equal(await signIn('B', 'staff-a1', '/?login=failed'), undefined);
   assert.ok((await html('A', '/?reservation=B-R001', staffA)).includes('No active reservation'));
   await operation('A', staffA, uid('collect', 'B-R001'), 403);
