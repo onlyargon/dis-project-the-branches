@@ -44,19 +44,24 @@ export default async function RequestPage({ params }) {
             <Icon aria-hidden="true" />
             <AlertTitle><h2>{titleCase(request.status)}</h2></AlertTitle>
             <AlertDescription>
-              {processing && <p>Waiting for Branch {request.branch_id}. Your request will stay here while the branch reconnects.</p>}
-              {request.status === 'confirmed' && <p>{reserve ? 'The branch confirmed your reservation.' : 'The branch cancelled your reservation.'}</p>}
+              {processing && <p>Waiting for Branch {request.branch_id} to respond. This status updates automatically.</p>}
+              {request.status === 'confirmed' && <p>{reserve
+                ? `Show your reservation reference when you collect the equipment at Branch ${request.branch_id}.`
+                : 'The branch cancelled your reservation.'}</p>}
               {request.status === 'rejected' && <p>{rejection[request.outcome?.reason] ?? 'The branch rejected this request.'}</p>}
             </AlertDescription>
           </Alert>
         </CardHeader>
         <CardContent>
           <Details>
-            <div><dt>Request</dt><dd className="font-mono">{request.id}</dd></div>
+            {request.outcome?.reference && <div>
+              <dt>Reservation reference</dt><dd className="font-mono font-semibold">{request.outcome.reference}</dd>
+            </div>}
             <div><dt>Branch</dt><dd>Branch {request.branch_id}</dd></div>
-            <div><dt>{reserve ? 'Equipment' : 'Reservation'}</dt><dd className="font-mono">{request.target_id}</dd></div>
+            {reserve && <div><dt>Equipment ID</dt><dd className="font-mono">{request.target_id}</dd></div>}
+            {!reserve && !request.outcome?.reference && <div><dt>Reservation reference</dt><dd className="font-mono">{request.target_id}</dd></div>}
             <div><dt>Submitted</dt><dd><Timestamp value={request.created_at} /></dd></div>
-            {request.outcome?.reference && <div><dt>Confirmed reference</dt><dd className="font-mono">{request.outcome.reference}</dd></div>}
+            <div><dt>Request ID</dt><dd className="font-mono">{request.id}</dd></div>
           </Details>
         </CardContent>
       </Card>

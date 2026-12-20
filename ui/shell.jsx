@@ -5,6 +5,8 @@ import { SignOut } from './sign-in.jsx';
 
 export function Header({ name, links }) {
   return <header className="border-b bg-card">
+    <a className="sr-only text-link focus:not-sr-only focus:absolute focus:z-10 focus:m-2 focus:rounded-lg focus:bg-card focus:px-3 focus:py-2 focus:outline-2 focus:outline-ring"
+      href="#main-content">Skip to content</a>
     <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6 lg:px-8">
       <Brand />
       <nav className="order-last flex w-full flex-wrap gap-1 sm:order-none sm:w-auto" aria-label="Main navigation">
@@ -21,7 +23,7 @@ export function Header({ name, links }) {
 }
 
 export function Page({ children }) {
-  return <main className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+  return <main id="main-content" tabIndex={-1} className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
     {children}
   </main>;
 }
