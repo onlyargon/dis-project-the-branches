@@ -9,9 +9,9 @@ export async function customerActor() {
   return actor;
 }
 
-export function CustomerHeader({ actor, active }) {
+export function CustomerHeader({ actor, active, browseHref = '/' }) {
   return <Header name={actor.display_name} links={[
-    { href: '/', label: 'Browse tools', active: active === 'browse' },
+    { href: browseHref, label: 'Browse tools', active: active === 'browse' },
     { href: '/bookings', label: 'My bookings', active: active === 'bookings' },
   ]} />;
 }
